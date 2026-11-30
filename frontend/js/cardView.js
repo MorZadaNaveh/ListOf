@@ -299,9 +299,18 @@ function toggleFavorite(key, button) {
   } else {
     favorites.delete(key);
   }
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+  setStorageItem(FAVORITES_KEY, JSON.stringify([...favorites]));
   button.innerHTML = nowFavorite ? SVG.heartFilled : SVG.heartOutline;
   button.classList.toggle("is-favorite", nowFavorite);
+}
+
+function setStorageItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage is unreachable in a sandboxed iframe with no allow-same-origin;
+    // the UI still reflects the toggle, it just won't persist across visits.
+  }
 }
 
 function getReactions() {
@@ -320,7 +329,7 @@ function setReaction(key, value, activeBtn, otherBtn) {
   } else {
     delete reactions[key];
   }
-  localStorage.setItem(REACTIONS_KEY, JSON.stringify(reactions));
+  setStorageItem(REACTIONS_KEY, JSON.stringify(reactions));
   activeBtn.classList.toggle("is-active", nowActive);
   otherBtn.classList.remove("is-active");
 }
