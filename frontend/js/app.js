@@ -110,3 +110,49 @@ function downloadBlob(blob, filename) {
 function refreshCards() {
   renderCards(document.getElementById("cardGrid"));
 }
+
+document.getElementById("copyEmbedBtn").addEventListener("click", async () => {
+  const urlInput = document.getElementById("embedUrl");
+  const output = document.getElementById("embedCodeOutput");
+  const rawUrl = urlInput.value.trim();
+
+  if (!rawUrl) {
+    alert(t("embedUrlRequired"));
+    return;
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    parsedUrl = null;
+  }
+  if (!parsedUrl || parsedUrl.protocol !== "https:") {
+    alert(t("embedUrlInvalid"));
+    return;
+  }
+
+  const snippet = buildEmbedSnippet(parsedUrl.href);
+  output.value = snippet;
+  try {
+    await navigator.clipboard.writeText(snippet);
+    alert(t("embedCopied"));
+  } catch {
+    /* clipboard unavailable; the textarea still holds the code to copy manually */
+  }
+});
+
+function buildEmbedSnippet(url) {
+  const safeUrl = url.replace(/"/g, "&quot;");
+  return [
+    `<iframe id="listof-frame" src="${safeUrl}" style="width:100%;border:0;display:block;" scrolling="no"></iframe>`,
+    "<script>",
+    "window.addEventListener(\"message\", function (event) {",
+    "  if (event.data && event.data.type === \"listof:resize\") {",
+    "    var frame = document.getElementById(\"listof-frame\");",
+    "    if (frame) frame.style.height = event.data.height + \"px\";",
+    "  }",
+    "});",
+    "</script>",
+  ].join("\n");
+}

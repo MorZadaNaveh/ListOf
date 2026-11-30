@@ -68,6 +68,17 @@
       <div class="preview-toolbar">
         <button id="exportBtn" type="button" data-i18n="exportBtn">ייצוא דף</button>
       </div>
+
+      <div class="embed-section">
+        <h3 data-i18n="embedTitle">קוד הטמעה (iframe)</h3>
+        <p data-i18n="embedHint">הדביקו כאן את הכתובת שבה פרסמתם את הקובץ המיוצא (למשל ב-Netlify), ואז העתיקו את קוד ההטמעה למסירה ללקוח.</p>
+        <div class="embed-row">
+          <input type="text" id="embedUrl" data-i18n-placeholder="embedUrlPlaceholder" placeholder="https://your-list.netlify.app" />
+          <button id="copyEmbedBtn" type="button" data-i18n="copyEmbedBtn">העתקת קוד הטמעה</button>
+        </div>
+        <textarea id="embedCodeOutput" readonly rows="7"></textarea>
+      </div>
+
       <div id="filterBar" class="filter-bar"></div>
       <div id="cardGrid" class="card-grid"></div>
     </section>

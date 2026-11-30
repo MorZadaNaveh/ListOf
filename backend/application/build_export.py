@@ -73,6 +73,18 @@ def build_export_html(
         "  function refreshCards() { renderCards(document.getElementById('cardGrid')); }"
         "  renderFilterBar(document.getElementById('filterBar'), refreshCards);"
         "  refreshCards();"
+        "  if (window.parent !== window) {"
+        "    var lastHeight = 0;"
+        "    var postHeight = function () {"
+        "      var height = document.documentElement.scrollHeight;"
+        "      if (height !== lastHeight) {"
+        "        lastHeight = height;"
+        "        window.parent.postMessage({ type: 'listof:resize', height: height }, '*');"
+        "      }"
+        "    };"
+        "    new ResizeObserver(postHeight).observe(document.body);"
+        "    postHeight();"
+        "  }"
         "})();"
     )
 
