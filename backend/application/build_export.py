@@ -74,16 +74,17 @@ def build_export_html(
         "  renderFilterBar(document.getElementById('filterBar'), refreshCards);"
         "  refreshCards();"
         "  if (window.parent !== window) {"
-        "    var lastHeight = 0;"
         "    var postHeight = function () {"
         "      var height = document.documentElement.scrollHeight;"
-        "      if (height !== lastHeight) {"
-        "        lastHeight = height;"
-        "        window.parent.postMessage({ type: 'listof:resize', height: height }, '*');"
-        "      }"
+        "      window.parent.postMessage({ type: 'listof:resize', height: height }, '*');"
         "    };"
         "    new ResizeObserver(postHeight).observe(document.body);"
+        # A host page's own listener may not be registered yet on the very
+        # first send (host script execution order isn't guaranteed to win
+        # the race against this iframe's load), so resend on a short
+        # schedule too; ResizeObserver alone only refires on later changes.
         "    postHeight();"
+        "    [100, 300, 600, 1000, 2000].forEach(function (delay) { setTimeout(postHeight, delay); });"
         "  }"
         "})();"
     )
